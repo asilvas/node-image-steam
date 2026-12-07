@@ -43,7 +43,13 @@ export default class Security extends EventEmitter {
       .replace(/\+/g, '-')
       .substring(0, 8);
 
-    if (signature !== expectedSignature) {
+    // constant-time compare; timingSafeEqual throws on unequal lengths
+    const given = Buffer.from(signature);
+    const expected = Buffer.from(expectedSignature);
+    if (
+      given.length !== expected.length ||
+      !crypto.timingSafeEqual(given, expected)
+    ) {
       throw new SecurityError('Signature does not match');
     }
   }
